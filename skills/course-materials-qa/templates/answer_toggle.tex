@@ -1,0 +1,13 @@
+% ---- in-class answers hidden from the student build ----------------------
+% \answer[space]{content} typesets its content only in the instructor build,
+% which defines \instructorbuild before the source is read. The student build
+% leaves blank vertical space instead (3em unless given), so both versions have
+% the same slides and slide numbers. The content is never typeset in the
+% student build, so no answer text reaches its text layer; \invisible, \phantom
+% or a background-coloured font would leave the answer searchable.
+%
+% Student build:     lualatex deck.tex
+% Instructor build:  lualatex -jobname=deck-instructor "\def\instructorbuild{}\input{deck.tex}"
+\newif\ifshowanswers
+\ifdefined\instructorbuild \showanswerstrue \fi
+\newcommand{\answer}[2][3em]{\ifshowanswers #2\else\vspace{#1}\fi}

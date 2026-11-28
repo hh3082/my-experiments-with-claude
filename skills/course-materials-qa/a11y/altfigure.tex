@@ -1,0 +1,21 @@
+% ---- figures with alternative text -----------------------------------------
+% Wrap every figure (TikZ, circuitikz, pgfplots, \includegraphics) in
+%
+%   \begin{altfigure}{A description a listener can follow without the picture:
+%     what is drawn, how the parts connect, every label and its value.}
+%     ... the drawing ...
+%   \end{altfigure}
+%
+% In the accessible build (LuaLaTeX with \DocumentMetadata and tagging) the
+% drawing becomes one Figure structure element carrying the description as /Alt,
+% and its labels are kept out of the reading order. In an ordinary build the
+% environment only centres its content. veraPDF passes a PDF whose figures have
+% no alternative text at all, so check_pdf.sh counts Figure elements with /Alt.
+%
+% \leavevmode before the structure begins keeps the tagging project's paragraph
+% hooks balanced; without it the build fails with "number of automatic begin and
+% end text para hooks differ".
+\NewDocumentEnvironment{altfigure}{m}
+  {\par\begin{center}\leavevmode\ifdefined\tagstructbegin
+     \tagstructbegin{tag=Figure,alt={#1}}\tagmcbegin{}\tagstop\fi}
+  {\ifdefined\tagstructbegin\tagstart\tagmcend\tagstructend\fi\end{center}}
