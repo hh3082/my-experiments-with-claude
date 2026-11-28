@@ -54,7 +54,8 @@ button{font:inherit;color:inherit}
 
 /* ---------- opening ---------- */
 .hero{position:relative;padding-block:56px 40px;overflow:hidden}
-.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero-in{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:start}
+.hero-in > .plot{position:sticky;top:max(24px,calc(50vh - 260px))}
 .hero h1{font-size:clamp(2.3rem,5.4vw,4.6rem);line-height:.98;font-weight:800;letter-spacing:-.025em;margin-top:16px}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .hero .lede{font-size:1.07rem;max-width:58ch;margin-top:20px}
@@ -159,6 +160,7 @@ footer p+p{margin-top:8px}
 
 @media (max-width:860px){
   .hero-in{grid-template-columns:1fr;gap:24px}
+  .hero-in > .plot{position:static}
   .threads{grid-template-columns:1fr 1fr}
   .bookwrap{grid-template-columns:1fr;gap:24px}
   :root{--hud:150px}
@@ -219,8 +221,10 @@ mjx-container{font-size:104%!important}
 <div class="after pad" style="padding-top:40px">
   <h2 id="skills-h"></h2>
   <div class="bookwrap">
-    <div id="skillsintro"></div>
-    <p class="dlall"><a href="downloads/skills.zip" download>Download all five skills (.zip)</a></p>
+    <div>
+      <div id="skillsintro"></div>
+      <p class="dlall"><a href="downloads/skills.zip" download>Download all five skills (.zip)</a></p>
+    </div>
     <div class="skills" id="skills"></div>
   </div>
 </div>
