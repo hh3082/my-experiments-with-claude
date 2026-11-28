@@ -146,6 +146,9 @@ button{font:inherit;color:inherit}
 .skill h3{font-size:1.15rem;font-weight:600;margin-top:4px}
 .skill p{margin-top:6px;font-size:.93rem;color:var(--muted)}
 .skill .btns{display:flex;gap:6px}
+.skill .btns .dl{font:500 .78rem var(--f-body);border:1px solid var(--rule);border-radius:5px;padding:6px 10px;text-decoration:none;color:var(--ink)}
+.dlall{margin-top:16px}
+.dlall a{display:inline-block;font:600 .9rem var(--f-body);border:1px solid var(--accent);border-radius:6px;padding:9px 14px;text-decoration:none}
 .skill .btns button{font:500 .78rem var(--f-body);background:transparent;border:1px solid var(--rule);border-radius:5px;padding:6px 10px;cursor:pointer}
 .xf{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.82rem;color:var(--muted)}
 .xf .xfile{font:500 .74rem var(--f-mono);background:var(--bg);color:var(--accent);border:1px solid var(--rule);border-radius:4px;padding:3px 7px;cursor:pointer}
@@ -217,6 +220,7 @@ mjx-container{font-size:104%!important}
   <h2 id="skills-h"></h2>
   <div class="bookwrap">
     <div id="skillsintro"></div>
+    <p class="dlall"><a href="downloads/skills.zip" download>Download all five skills (.zip)</a></p>
     <div class="skills" id="skills"></div>
   </div>
 </div>
@@ -479,7 +483,7 @@ $('bookintro').innerHTML = CP.book.map(p => `<p class="sub">${esc(p)}</p>`).join
 $('book-h').textContent = CP.book_heading;
 $('skills-h').textContent = CP.skills_heading;
 $('skillsintro').innerHTML = CP.skills_intro.map(p => `<p class="sub">${p}</p>`).join('');
-$('skills').innerHTML = SK.map((s, i) => `<div class="skill"><div class="head"><code>${esc(s.name)}/</code><div class="btns"><button type="button" class="view" id="sk-v${i}" data-i="${i}" aria-expanded="false">Show</button><button type="button" class="copy" id="sk-c${i}" data-i="${i}">Copy</button></div></div><h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>${s.extra.length ? `<div class="xf"><span>Also in this skill:</span> ${s.extra.map(f => `<button type="button" class="xfile" data-path="skills/${s.name}/${f}" data-i="${i}">${esc(f)}</button>`).join(' ')}</div>` : ''}<pre hidden id="sk-p${i}"></pre></div>`).join('');
+$('skills').innerHTML = SK.map((s, i) => `<div class="skill"><div class="head"><code>${esc(s.name)}/</code><div class="btns"><button type="button" class="view" id="sk-v${i}" data-i="${i}" aria-expanded="false">Show</button><button type="button" class="copy" id="sk-c${i}" data-i="${i}">Copy</button><a class="dl" href="downloads/${esc(s.name)}.zip" download aria-label="Download the ${esc(s.name)} skill as a zip file">Download</a></div></div><h3>${esc(s.title)}</h3><p>${esc(s.blurb)}</p>${s.extra.length ? `<div class="xf"><span>Also in this skill:</span> ${s.extra.map(f => `<button type="button" class="xfile" data-path="skills/${s.name}/${f}" data-i="${i}">${esc(f)}</button>`).join(' ')}</div>` : ''}<pre hidden id="sk-p${i}"></pre></div>`).join('');
 document.querySelectorAll('.skill .view').forEach(b => b.onclick = () => { const p = $('sk-p' + b.dataset.i);
   if (p.hidden) { p.textContent = SK[b.dataset.i].body; SK[b.dataset.i]._shown = null; } p.hidden = !p.hidden;
   b.textContent = p.hidden ? 'Show' : 'Hide'; b.setAttribute('aria-expanded', !p.hidden); });
