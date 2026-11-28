@@ -261,7 +261,7 @@ const MONTHS = ['January','February','March','April','May','June','July','August
 const parse = d => { const [y,m,dd] = d.split('-').map(Number); return Date.UTC(y,m-1,dd); };
 const fmt = t => { const x = new Date(t); return MON[x.getUTCMonth()] + ' ' + x.getUTCDate(); };
 const T_TERM = parse('2026-08-24');          // Monday of week 1
-const T_START = parse('2026-06-20'), T_SQUEEZE = parse('2026-07-19'), T_END = parse('2026-12-04');
+const T_START = parse('2026-06-20'), T_SQUEEZE = parse('2026-07-19'), T_END = parse('2026-11-28');          // end of Thanksgiving week, the day the page went up
 const weekOf = t => t < T_TERM ? 0 : Math.floor((t - T_TERM) / DAY / 7) + 1;
 
 const LANES = [
@@ -409,7 +409,7 @@ function layout(){
     $('track').appendChild(b);
   });
   const bar = $('bar'); bar.querySelectorAll('.tick').forEach(t => t.remove());
-  for (let m = 6; m <= 11; m++) { const f = (xOf(Date.UTC(2026, m, 1)) - vw / 2) / (W - vw);
+  for (let m = 6; m <= 11; m++) { if (Date.UTC(2026, m, 1) > T_END) break; const f = (xOf(Date.UTC(2026, m, 1)) - vw / 2) / (W - vw);
     const s = document.createElement('span'); s.className = 'tick'; s.style.left = (f * 100) + '%'; s.textContent = MON[m]; bar.appendChild(s); }
   $('term').style.height = (W - vw + $('stage').clientHeight) + 'px';
   applyFilter(); update();
