@@ -83,3 +83,7 @@ it twice would mean.
   first-step equations against $(I-Q)^{-1}$, and a seeded simulation.
 - When a figure or table is changed, re-run the script and update the alt text.
 - Report a refuted result as plainly as a confirmed one, and say what was not verified.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

@@ -35,3 +35,7 @@ convergence).*
 *How numbers in this subject are verified: exact arithmetic, a closed form against a numerical
 solution, units, limiting cases, a simulation (for instance SPICE or a finite-element model), a
 reference table. Name the tolerances used.*
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

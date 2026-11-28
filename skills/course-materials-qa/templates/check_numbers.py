@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 """Numbers check for <assignment, test or deck name>.
 
 Every number printed in the document appears below as a claim, next to the

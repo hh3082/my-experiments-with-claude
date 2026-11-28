@@ -229,3 +229,7 @@ course the median fell from 67 to 47 words per slide once this rule was enforced
    references or duplicate labels. If wording changed, read the rendered page back.
 6. Report faithfully. If a step was skipped or failed, say so, and never claim a rule was applied
    when it was not.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

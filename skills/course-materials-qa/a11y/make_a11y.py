@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 r"""Derive a tagged, accessible LaTeX source from a presentation or handout source.
 
 The output is built with LuaLaTeX and the LaTeX tagging project, which tags the

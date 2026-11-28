@@ -123,3 +123,7 @@ many have not met indicator functions, limsup or almost-sure convergence.
   in lecture through a shortest-route example (a drive between two cities through three towns).
 - Notation for the state distribution and for a policy differed between the text and the slides;
   settle one convention before the term starts.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

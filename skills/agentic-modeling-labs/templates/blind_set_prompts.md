@@ -45,3 +45,7 @@ is set B.
    record the agreement rate before reconciliation.
 4. Never train on a blind set or use its entries as prompt examples, and write
    a fresh set for each round of training.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

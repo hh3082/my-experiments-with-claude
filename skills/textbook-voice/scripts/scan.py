@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 """Mechanical candidates for a textbook-voice pass over LaTeX, Markdown, or plain text.
 
 Usage: scan.py [--lines A-B] [--only cat,cat] FILE [FILE ...]

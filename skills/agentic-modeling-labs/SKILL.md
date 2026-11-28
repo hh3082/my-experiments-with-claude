@@ -159,3 +159,7 @@ course vocabulary throughout, every table column naming what is compared against
 
 Homework allowed AI with a one-line disclosure, tests prohibited it, labs required it and the project
 expected it with an appendix. No AI-detection software was used, because of its false positives.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

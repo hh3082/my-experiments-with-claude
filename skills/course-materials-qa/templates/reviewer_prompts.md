@@ -61,3 +61,7 @@ One table, one row per finding:
 
 Then one line stating what was checked and what was not (for instance, "the
 optional problem was not reviewed").
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

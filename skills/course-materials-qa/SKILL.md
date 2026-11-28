@@ -150,3 +150,7 @@ Requirements: `lualatex`, Python 3 with `pypdf`, `qpdf`, poppler's `pdffonts` an
    individual scores.
 5. Do not publish a test or its contents before it is given, or the solution of a project before it
    is due.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

@@ -81,3 +81,7 @@ to a false sentence in the course text; both were fixed and the claim was added 
 5. A list written by the same assistant that wrote the material shares its blind spots. Have the instructor or
    a second reviewer (an agent started fresh, without the material) review the list, or give a
    source for each entry, before using it to check material written by the same assistant.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

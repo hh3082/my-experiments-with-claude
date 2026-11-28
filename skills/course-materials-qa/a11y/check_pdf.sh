@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 # Check PDFs for the accessibility properties that are easy to lose silently.
 #
 #   ./check_pdf.sh file.pdf [more.pdf ...]

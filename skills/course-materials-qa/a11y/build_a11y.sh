@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 # Build an accessible PDF/UA-2 companion of a LaTeX deck or handout, then validate it.
 #
 #   ./build_a11y.sh deck.tex [extra make_a11y.py options]

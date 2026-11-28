@@ -102,3 +102,7 @@ known, write a visible placeholder such as `[ref: where enthalpy is defined]`.
 When a lecture has to teach something the course text lacks, or the text and the slides disagree,
 record it under "Known gaps" in the subject file with the date and the fix used in class, so that the
 next revision of the text can address it.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

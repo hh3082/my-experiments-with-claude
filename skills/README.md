@@ -43,3 +43,13 @@ the rules and procedures as they are.
 The scripts need Python 3. The accessible-PDF build in `course-materials-qa` also needs LuaLaTeX,
 `pypdf`, `qpdf`, poppler and veraPDF; the helpers in `agentic-modeling-labs` need `requests` and an
 Ollama server.
+
+## License
+
+Copyright © 2026 Harsha Honnappa. The instructions and documentation (the Markdown files) are licensed under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so they may be copied and adapted with credit. The scripts and
+LaTeX templates are licensed under the MIT License. See `LICENSE` in this folder.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

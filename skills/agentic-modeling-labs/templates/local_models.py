@@ -1,3 +1,5 @@
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 """Helpers for lab notebooks that call local language models through Ollama.
 
 Students' laptops can rarely hold two models at once, so every call goes

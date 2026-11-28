@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Harsha Honnappa
+# SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
 """Declare the PDF 2.0 structure namespace on the Document element.
 
 PDF/UA-2 clause 8.2.5.2 requires the structure tree root's single Document

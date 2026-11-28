@@ -41,3 +41,7 @@ Rules for the notebook itself
   are marked.
 - Every table column names what is compared against what.
 - The vocabulary matches the course's.
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).

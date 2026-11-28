@@ -52,3 +52,7 @@ system as positive).*
 ## Known gaps
 
 *Material the course text lacks or gets wrong, found while teaching, with the date and the fix used.*
+
+---
+
+Copyright © 2026 Harsha Honnappa. Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); the scripts are under the MIT License (see LICENSE at the top of the skills folder).
