@@ -100,9 +100,11 @@ button{font:inherit;color:inherit}
 .card:hover{opacity:1}
 .cursor{position:absolute;top:var(--hud);bottom:0;left:50%;width:0;border-left:1.5px dashed var(--now);z-index:2;pointer-events:none}
 .cursor b{position:absolute;top:8px;left:6px;font:600 .7rem var(--f-mono);color:var(--now);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
-.bar{position:absolute;left:0;right:0;bottom:0;height:22px;z-index:3;cursor:pointer;background:linear-gradient(to top,var(--bg) 60%,transparent)}
-.bar .fill{position:absolute;left:0;bottom:0;height:3px;background:var(--now)}
-.bar .tick{position:absolute;bottom:5px;font:500 .62rem var(--f-mono);color:var(--muted);transform:translateX(-50%);text-transform:uppercase;letter-spacing:.05em}
+.bar{position:absolute;right:24px;bottom:12px;width:min(320px,55vw);height:30px;z-index:3;cursor:pointer;background:var(--surface);border:1px solid var(--rule);border-radius:6px}
+.bar::before{content:'';position:absolute;left:8px;right:8px;bottom:6px;height:3px;border-radius:2px;background:var(--rule)}
+.bar .fill{position:absolute;left:8px;bottom:6px;height:3px;border-radius:2px;background:var(--now)}
+.bar .tick{position:absolute;bottom:12px;font:500 .62rem var(--f-mono);color:var(--muted);transform:translateX(-50%);text-transform:uppercase;letter-spacing:.05em}
+.bar .tick:nth-child(2){transform:none}
 
 /* ---------- drawer ---------- */
 .scrim{position:fixed;inset:0;background:rgba(8,14,20,.32);z-index:20;opacity:0;transition:opacity .2s}
@@ -410,7 +412,7 @@ function layout(){
   });
   const bar = $('bar'); bar.querySelectorAll('.tick').forEach(t => t.remove());
   for (let m = 6; m <= 11; m++) { if (Date.UTC(2026, m, 1) > T_END) break; const f = (xOf(Date.UTC(2026, m, 1)) - vw / 2) / (W - vw);
-    const s = document.createElement('span'); s.className = 'tick'; s.style.left = (f * 100) + '%'; s.textContent = MON[m]; bar.appendChild(s); }
+    const s = document.createElement('span'); s.className = 'tick'; s.style.left = `calc(8px + (100% - 16px) * ${f})`; s.textContent = MON[m]; bar.appendChild(s); }
   $('term').style.height = (W - vw + $('stage').clientHeight) + 'px';
   applyFilter(); update();
 }
@@ -429,9 +431,12 @@ function update(){
   $('hud-wk').textContent = t < T_TERM ? (t < parse('2026-07-20') ? 'Summer' : 'Before the term') : (w > 13 ? 'Thanksgiving' : 'Week ' + w);
   $('hud-dt').textContent = fmt(t) + ', 2026';
   $('hud-n').innerHTML = `N(t) = <b>${n.toLocaleString()}</b> messages`;
-  $('fill').style.width = (p * 100) + '%';
+  $('fill').style.width = `calc((100% - 16px) * ${p})`;
   const near = G.vw * 0.2;
-  EV.forEach(e => { const c = $('card-' + e.i); if (c) c.classList.toggle('near', Math.abs(e.left + G.cw / 2 - cx) < near); });
+  // A card stands out when it is centred near the cursor, or when its date has just passed,
+  // so that cards placed to the right of a recent date still read as past.
+  EV.forEach(e => { const c = $('card-' + e.i); if (c) c.classList.toggle('near',
+    Math.abs(e.left + G.cw / 2 - cx) < near || (e.x <= cx && (cx - e.x < near || e.left + G.cw / 2 > cx))); });
 }
 function goTo(x, smooth = true){
   const r = $('term').getBoundingClientRect(), total = r.height - $('stage').clientHeight;
@@ -440,7 +445,7 @@ function goTo(x, smooth = true){
 }
 let ticking = false;
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, {passive: true});
-$('bar').addEventListener('click', ev => { const r = $('bar').getBoundingClientRect(); goTo(G.vw / 2 + (ev.clientX - r.left) / r.width * (G.W - G.vw)); });
+$('bar').addEventListener('click', ev => { const r = $('bar').getBoundingClientRect(); goTo(G.vw / 2 + Math.min(1, Math.max(0, (ev.clientX - r.left - 8) / (r.width - 16))) * (G.W - G.vw)); });
 
 // ---------- drawer ----------
 let cur = -1, lastFocus = null;
