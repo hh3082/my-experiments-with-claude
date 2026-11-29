@@ -9,6 +9,9 @@ Every hit is a candidate for judgment, not a verdict. The scan cannot see
 cadence, unclear antecedents, undefined symbols, named results used before they
 are introduced, or a theorem with no paragraph after it. Those need a read.
 For Beamer files (frame or slide environments) a per-frame density table is appended.
+Figure descriptions (\altfig{...} or the altfigure environment) are scanned for prose but not counted
+in words per slide, and preamble lines other than \title, \subtitle, \author and \date are skipped,
+as are TikZ drawing commands outside a tikzpicture.
 """
 import argparse
 import bisect
@@ -113,6 +116,44 @@ BEGIN_SKIP = re.compile(r"\\begin\{(" + SKIP_ENV + r")\}")
 HEADING = re.compile(r"\\(chapter|section|subsection|subsubsection|paragraph|frametitle|framesubtitle|title|caption|begin\{(?:frame|slide)\})|^\s*#+\s")
 FRAME_BEGIN = re.compile(r"\\begin\{(?:frame|slide)\}")
 FRAME_END = re.compile(r"\\end\{(?:frame|slide)\}")
+# Preamble lines that carry prose; every other preamble line (macros, \tikzset styles) is skipped.
+PREAMBLE_PROSE = re.compile(r"\\(title|subtitle|author|date)\b")
+# TikZ drawing commands, whose "--" path syntax is not a dash, when they appear outside a tikzpicture.
+TIKZ_LINE = re.compile(r"^\s*\\(draw|fill|filldraw|path|node|pic|coordinate|foreach|shade|clip)\b")
+# Accessibility descriptions of figures: read for prose, but not counted in words per slide.
+ALT_OPEN = re.compile(r"\\altfig\{|\\begin\{altfigure\}\{")
+
+
+def split_alt(code, depth):
+    """Split a source line into the part outside and the part inside an alt-text argument.
+
+    depth is the brace depth inside an open alt-text argument carried from earlier lines (0 if none).
+    Returns (outside, inside, depth at the end of the line)."""
+    out, ins, i = [], [], 0
+    while i < len(code):
+        if depth == 0:
+            m = ALT_OPEN.search(code, i)
+            if not m:
+                out.append(code[i:])
+                break
+            out.append(code[i:m.start()])
+            i, depth = m.end(), 1
+            continue
+        c = code[i]
+        if c == "\\" and i + 1 < len(code):
+            ins.append(code[i:i + 2])
+            i += 2
+            continue
+        if c == "{":
+            depth += 1
+        elif c == "}":
+            depth -= 1
+            if depth == 0:
+                i += 1
+                continue
+        ins.append(c)
+        i += 1
+    return "".join(out), "".join(ins), depth
 ABBREV = re.compile(r"\b(e\.g|i\.e|cf|et al|Fig|Figs|Sec|Secs|Eq|Eqs|Ch|vs|resp|Thm|Prop|Def)\.")
 
 
@@ -202,7 +243,9 @@ def sentences(text):
 
 def scan(path, hits, frames):
     mask, par, frame = Masker(), [], None
-    state = {"kind": "prose", "slides": False}
+    state = {"kind": "prose", "slides": False, "alt": 0}
+    with open(path, encoding="utf-8", errors="replace") as fh:
+        preamble = "\\begin{document}" in fh.read()
 
     def flush():
         """Check the accumulated paragraph as one string, so that wrapped source lines do not hide a match."""
@@ -243,6 +286,14 @@ def scan(path, hits, frames):
                 flush()
                 continue
             code = re.sub(r"(?<!\\)%.*", "", raw)
+            if preamble:
+                if "\\begin{document}" in code:
+                    preamble = False
+                if not PREAMBLE_PROSE.search(code):
+                    continue
+            if TIKZ_LINE.search(code):
+                continue
+            _, alt_text, state["alt"] = split_alt(code, state["alt"])
             if FRAME_BEGIN.search(code):
                 state["slides"] = True
                 t = re.search(r"\\begin\{(?:frame|slide)\}(?:\[[^\]]*\])?\{([^}]*)\}", code)
@@ -257,6 +308,9 @@ def scan(path, hits, frames):
                 continue
             if frame is not None and not heading:
                 n = len(re.findall(r"[A-Za-z][A-Za-z'’-]*", s))
+                if alt_text:
+                    alt_prose = re.sub(r"\$[^$]*\$|\\[A-Za-z@]+\*?", " ", alt_text)
+                    n = max(0, n - len(re.findall(r"[A-Za-z][A-Za-z'’-]*", alt_prose)))
                 frame["words"] += n
                 if item:
                     frame["items"].append(n)
