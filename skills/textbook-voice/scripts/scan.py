@@ -9,8 +9,8 @@ Every hit is a candidate for judgment, not a verdict. The scan cannot see
 cadence, unclear antecedents, undefined symbols, named results used before they
 are introduced, or a theorem with no paragraph after it. Those need a read.
 For Beamer files (frame or slide environments) a per-frame density table is appended.
-Figure descriptions (\altfig{...} or the altfigure environment) are scanned for prose but not counted
-in words per slide, and preamble lines other than \title, \subtitle, \author and \date are skipped,
+Figure descriptions (\\altfig{...} or the altfigure environment) are scanned for prose but not counted
+in words per slide, and preamble lines other than \\title, \\subtitle, \\author and \\date are skipped,
 as are TikZ drawing commands outside a tikzpicture.
 """
 import argparse
