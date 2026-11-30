@@ -1,0 +1,17 @@
+% Copyright (c) 2026 Harsha Honnappa
+% SPDX-License-Identifier: MIT (see LICENSE at the top of the skills folder)
+% insertedframe: a slide inserted into a deck whose slide numbers are cited elsewhere.
+% It takes no number of its own and shows the number of the slide before it with a letter
+% (3a, 3b, ...), so the slides after it keep their numbers. Use it like frame:
+%   \begin{insertedframe}{Title} ... \end{insertedframe}
+%   \begin{insertedframe}[fragile]{Title} ... \end{insertedframe}
+\makeatletter
+\newcounter{insertedframe}
+\def\insertedframe@base{-1}
+\newenvironment{insertedframe}[1][]{%
+  \ifnum\c@framenumber=\insertedframe@base\relax\else
+    \setcounter{insertedframe}{0}\xdef\insertedframe@base{\number\c@framenumber}\fi
+  \stepcounter{insertedframe}%
+  \edef\insertframenumber{\number\c@framenumber\@alph{\c@insertedframe}}%
+  \begin{frame}[noframenumbering,#1]}{\end{frame}}
+\makeatother

@@ -11,7 +11,10 @@ are introduced, or a theorem with no paragraph after it. Those need a read.
 For Beamer files (frame or slide environments) a per-frame density table is appended.
 Figure descriptions (\\altfig{...} or the altfigure environment) are scanned for prose but not counted
 in words per slide, and preamble lines other than \\title, \\subtitle, \\author and \\date are skipped,
-as are TikZ drawing commands outside a tikzpicture.
+as are TikZ drawing commands outside a tikzpicture. The density table numbers frames as Beamer prints
+them, with a letter for frames marked noframenumbering or written as insertedframe (3a, 3b).
+In Markdown files YAML front matter and HTML comments are skipped. A Markdown deck (Marp front matter, or
+any Markdown file with --slides) is split into slides at each "---" line, and the same table is produced.
 """
 import argparse
 import bisect
@@ -25,6 +28,10 @@ I = re.IGNORECASE
 # | Write | Not | Fine in |   (the third column is optional: phrases, separated by
 # semicolons, in which the avoided word is correct, for instance "law of large numbers").
 # Multi-word entries are matched as phrases. With no table, the check is skipped.
+def phrase(w):
+    return r"\b" + r"\s+".join(map(re.escape, w.split())) + r"s?\b"
+
+
 def load_vocab():
     import pathlib
     skill = pathlib.Path(__file__).resolve().parent.parent / "SKILL.md"
@@ -43,16 +50,14 @@ def load_vocab():
         if len(cells) < 2 or not cells[1] or set(cells[0]) <= set("-: ") or cells[0].lower() == "write":
             continue
         vocab[cells[1]] = cells[0]
+        if re.search(phrase(cells[1]), cells[0], I):   # "flow" -> "mass flow rate": the preferred term is fine
+            ok.append(cells[0])
         if len(cells) > 2 and cells[2]:
             ok += [x.strip() for x in cells[2].split(";") if x.strip()]
     return vocab, ok
 
 
 VOCAB, VOCAB_FINE = load_vocab()
-
-
-def phrase(w):
-    return r"\b" + r"\s+".join(map(re.escape, w.split())) + r"s?\b"
 
 
 # (category, what to do about it, pattern, exclusion pattern or None)
@@ -110,18 +115,38 @@ NOTES = {c: n for c, n, *_ in LINE_CHECKS}
 NOTES.update({c: n for c, n, _ in SENT_CHECKS})
 NOTES["clipped"] = "sentence of six words or fewer; merge it into its neighbour with a connective (fine on slides and in theorem statements)"
 
-SKIP_ENV = (r"(?:equation|align|alignat|gather|multline|eqnarray|displaymath|flalign|tikzpicture|pgfpicture|axis"
+SKIP_ENV = (r"(?:equation|align|alignat|gather|multline|eqnarray|displaymath|flalign|tikzpicture|circuitikz|pgfpicture|axis"
             r"|lstlisting|verbatim|minted|tabular|array|algorithmic)\*?")
 BEGIN_SKIP = re.compile(r"\\begin\{(" + SKIP_ENV + r")\}")
 HEADING = re.compile(r"\\(chapter|section|subsection|subsubsection|paragraph|frametitle|framesubtitle|title|caption|begin\{(?:frame|slide)\})|^\s*#+\s")
-FRAME_BEGIN = re.compile(r"\\begin\{(?:frame|slide)\}")
-FRAME_END = re.compile(r"\\end\{(?:frame|slide)\}")
+FRAME_BEGIN = re.compile(r"\\begin\{(?:frame|slide|insertedframe)\}")
+FRAME_END = re.compile(r"\\end\{(?:frame|slide|insertedframe)\}")
 # Preamble lines that carry prose; every other preamble line (macros, \tikzset styles) is skipped.
 PREAMBLE_PROSE = re.compile(r"\\(title|subtitle|author|date)\b")
 # TikZ drawing commands, whose "--" path syntax is not a dash, when they appear outside a tikzpicture.
 TIKZ_LINE = re.compile(r"^\s*\\(draw|fill|filldraw|path|node|pic|coordinate|foreach|shade|clip)\b")
 # Accessibility descriptions of figures: read for prose, but not counted in words per slide.
 ALT_OPEN = re.compile(r"\\altfig\{|\\begin\{altfigure\}\{")
+
+
+SLIDES_FLAG = "--slides" in sys.argv
+
+
+def braced(code, start):
+    """The contents of the brace group opening at code[start] (which is "{"), nested braces included."""
+    depth = 0
+    for i in range(start, len(code)):
+        depth += {"{": 1, "}": -1}.get(code[i], 0)
+        if depth == 0:
+            return code[start + 1:i]
+    return code[start + 1:]
+
+
+def frame_title(code):
+    m = re.search(r"\\begin\{(?:frame|slide|insertedframe)\}(?:<[^>]*>)?(?:\[[^\]]*\])?(?=\{)", code)
+    if not m:
+        m = re.search(r"\\frametitle(?=\{)", code)
+    return braced(code, m.end()) if m else None
 
 
 def split_alt(code, depth):
@@ -245,7 +270,22 @@ def scan(path, hits, frames):
     mask, par, frame = Masker(), [], None
     state = {"kind": "prose", "slides": False, "alt": 0}
     with open(path, encoding="utf-8", errors="replace") as fh:
-        preamble = "\\begin{document}" in fh.read()
+        src = fh.read()
+    preamble = "\\begin{document}" in src
+    md = path.lower().endswith((".md", ".markdown"))
+    lines = src.splitlines(True)
+    front = 0
+    if md and lines and lines[0].strip() == "---":   # YAML front matter
+        for i in range(1, len(lines)):
+            if lines[i].strip() in ("---", "..."):
+                front = i + 1
+                break
+    head = "".join(lines[:front])
+    md_slides = md and (SLIDES_FLAG or bool(re.search(r"^\s*(marp|revealjs|revealOptions|slideNumber)\s*:", head, re.M | I)))
+    if md_slides:
+        state["slides"] = True
+        frame = {"line": front + 1, "title": "", "items": [], "words": 0, "inserted": False}
+    in_comment = False
 
     def flush():
         """Check the accumulated paragraph as one string, so that wrapped source lines do not hide a match."""
@@ -279,8 +319,21 @@ def scan(path, hits, frames):
         par.clear()
         state["kind"] = "prose"
 
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for ln, raw in enumerate(fh, 1):
+    if True:
+        for ln, raw in enumerate(lines, 1):
+            if ln <= front:
+                continue
+            if md:
+                if in_comment or raw.lstrip().startswith("<!--"):
+                    in_comment = "-->" not in raw
+                    continue
+                if md_slides and raw.strip() == "---":
+                    flush()
+                    mask.blank()
+                    if frame is not None:
+                        frames.append((path, frame))
+                    frame = {"line": ln + 1, "title": "", "items": [], "words": 0, "inserted": False}
+                    continue
             if not raw.strip():
                 mask.blank()
                 flush()
@@ -294,13 +347,17 @@ def scan(path, hits, frames):
             if TIKZ_LINE.search(code):
                 continue
             _, alt_text, state["alt"] = split_alt(code, state["alt"])
-            if FRAME_BEGIN.search(code):
+            if not md and FRAME_BEGIN.search(code):
                 state["slides"] = True
-                t = re.search(r"\\begin\{(?:frame|slide)\}(?:\[[^\]]*\])?\{([^}]*)\}", code)
-                frame = {"line": ln, "title": t.group(1) if t else "", "items": [], "words": 0}
-            ft = re.search(r"\\frametitle\{([^}]*)\}", code)
-            if frame is not None and ft:
-                frame["title"] = ft.group(1)
+                frame = {"line": ln, "title": "", "items": [], "words": 0,
+                         "inserted": bool(re.search(r"insertedframe|noframenumbering", code))}
+            ft = frame_title(code)
+            if frame is not None and ft is not None:
+                frame["title"] = ft
+            if md_slides and frame is not None and not frame["title"]:
+                hm = re.match(r"\s*#+\s+(.*)", code)
+                if hm:
+                    frame["title"] = hm.group(1).strip()
             s = mask(raw)
             heading = bool(HEADING.search(code))
             item = bool(re.search(r"\\item\b|^\s*([-*+]|\d+\.)\s", code))
@@ -316,7 +373,7 @@ def scan(path, hits, frames):
                     frame["items"].append(n)
                 elif frame["items"]:
                     frame["items"][-1] += n
-            if FRAME_END.search(code) and frame is not None:
+            if not md and FRAME_END.search(code) and frame is not None:
                 frames.append((path, frame))
                 frame = None
             if not s:
@@ -333,6 +390,8 @@ def scan(path, hits, frames):
             else:
                 par.append((ln, s))
     flush()
+    if md_slides and frame is not None:
+        frames.append((path, frame))
 
 
 def main():
@@ -340,6 +399,8 @@ def main():
     ap.add_argument("files", nargs="+")
     ap.add_argument("--lines", help="report only hits in this line range, e.g. 120-180")
     ap.add_argument("--only", help="comma-separated categories: " + ",".join(ORDER))
+    ap.add_argument("--slides", action="store_true",
+                    help="treat Markdown files as decks split at '---' lines (automatic with marp: in the front matter)")
     ap.add_argument("--settings", help="file holding the Course vocabulary table (default: ../SKILL.md)")
     args = ap.parse_args()
     lo, hi = (int(x) for x in args.lines.split("-")) if args.lines else (1, 10**9)
@@ -359,14 +420,26 @@ def main():
             print()
     print("%d candidates in %d categories. Candidates are not verdicts." % (len(hits), len({h[0] for h in hits})))
 
+    # Printed slide numbers, per file: a numbered frame steps the count, an inserted frame takes a letter.
+    count, letter, prev = 0, 0, None
+    for p, f in frames:
+        if p != prev:
+            count, letter, prev = 0, 0, p
+        if f["inserted"]:
+            letter += 1
+            f["number"] = "%d%s" % (count, chr(ord("a") + (letter - 1) % 26))
+        else:
+            count, letter = count + 1, 0
+            f["number"] = str(count)
     frames = [(p, f) for p, f in frames if lo <= f["line"] <= hi]
-    if frames:
-        words = [f["words"] for _, f in frames]
-        print("\n== frames (%d): median %d words, max %d. Compare against a reference deck before cutting."
-              % (len(frames), statistics.median(words), max(words)))
-        print("%6s %6s %6s %8s  %s" % ("line", "items", "words", "longest", "title"))
+    words = [f["words"] for _, f in frames if f["words"] > 0]
+    if words:
+        print("\n== frames (%d, of which %d with words): median %d words, max %d. Compare against a reference deck"
+              " before cutting." % (len(frames), len(words), statistics.median(words), max(words)))
+        print("%6s %6s %6s %6s %8s  %s" % ("slide", "line", "items", "words", "longest", "title"))
         for _, f in frames:
-            print("%6d %6d %6d %8d  %s" % (f["line"], len(f["items"]), f["words"], max(f["items"], default=0), f["title"]))
+            print("%6s %6d %6d %6d %8d  %s" % (f["number"], f["line"], len(f["items"]), f["words"],
+                                              max(f["items"], default=0), f["title"]))
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ The skills are independent, so a course can use one of them or all six.
 | Skill | Use it when | Ships with |
 |---|---|---|
 | `textbook-voice` | drafting or editing prose for a course, in any field | a prose scanner |
-| `slide-decks` | drafting or revising lecture slide decks | instructions only; it uses the scanner of `textbook-voice` |
+| `slide-decks` | drafting or revising lecture slide decks | a Beamer environment for inserted slides that keeps cited slide numbers; it uses the scanner of `textbook-voice` |
 | `course-materials-qa` | building or releasing homework, tests, slide decks and accessible PDFs | a numbers-check template, cold-review prompts, an answer-hiding macro, a PDF/UA-2 build |
 | `course-pedagogy` | planning chapters, lectures or homework, or drafting new teaching material | a subject-file template and a completed example |
 | `subject-checks` | writing or checking notation, derivations, numbers and technical claims | a subject-file template and a completed example |

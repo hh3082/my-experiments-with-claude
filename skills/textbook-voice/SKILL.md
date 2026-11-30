@@ -200,7 +200,8 @@ and say so when the primary source has not been read.
 ## Slides
 
 The direction reverses on slides, which are annotated live and talked through. Use one idea per
-slide, two or three short bullets, a display for each equation and no restated setup. Measure words
+slide, two or three bullets, a display for each equation and no restated setup. The `slide-decks`
+skill, where installed, carries the full rules for decks. Measure words
 per slide against a deck the author has approved and bring new decks to that density; in one
 course the median fell from 67 to 47 words per slide once this rule was enforced.
 
@@ -210,7 +211,7 @@ course the median fell from 67 to 47 words per slide once this rule was enforced
    `python3 scripts/scan.py FILE [--lines A-B] [--only category,category]`
    (the path is relative to this skill's folder). It reports candidates by category (em-dashes,
    intensifiers, tack-ons, roadmaps, colons, informal register, agency verbs, vocabulary), and for
-   a Beamer file it adds a table of words per slide. Each hit is a candidate, not a verdict; "if and
+   a Beamer file or a Markdown deck it adds a table of words per slide. Each hit is a candidate, not a verdict; "if and
    only if" and a list-introducing colon are correct, for instance.
 2. Read every paragraph against the rules the scanner cannot see: cadence, antecedents, metaphors,
    undefined symbols, terms used before they are introduced, a result with no paragraph after it,
