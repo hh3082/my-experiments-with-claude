@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- =====================================================================
+  IE 336 · AI Course Development, Fall 2026 · final report (Task 3)
+  Built from the CoE template (BUILD-GUIDE.md). Five tabs, each a
+  <section class="panel" id="...">. A sixth tab, AI Labs, highlights the labs
+  funded by the College; Today/Before is the Fall 2021 offering.
+  Self-contained: nothing is loaded from the internet; files use relative links.
+====================================================================== -->
+<title>IE 336 · Operations Research: Stochastic Models · AI Course Development</title>
+<style>
+  :root{
+    --bg:#f5f7f7; --card:#fff; --line:#e1e7e7; --ink:#18282b; --soft:#4d5f63; --muted:#6b7a7d;
+    --teal:#0f766e; --teal-dk:#0b5a54; --teal-sft:#e5f3f1;
+    --old:#8a8f98; --old-sft:#f1f2f4; --note:#f7f9f9;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:"Cambria","Times New Roman",Georgia,serif;
+    --mono:ui-monospace,Menlo,Consolas,monospace;
+    --shadow:0 1px 2px rgba(0,0,0,.04),0 6px 18px rgba(0,0,0,.05);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;}
+  a{color:var(--teal);}
+  .tpl-note{background:#fffbe6;border-bottom:1px solid #f1e3a6;color:#6b5500;font-size:.85rem;padding:.5rem 1.2rem;text-align:center;}
+
+  header{background:var(--teal-dk);color:#fff;}
+  .hd{max-width:1120px;margin:0 auto;padding:1.5rem 1.2rem .2rem;}
+  .hd .code{font-size:.8rem;letter-spacing:.12em;font-weight:700;color:#a3e0d7;}
+  .hd h1{margin:.1rem 0 .3rem;font-size:1.9rem;letter-spacing:-.01em;}
+  .hd .who{font-size:.92rem;color:#d4efeb;margin-bottom:1rem;}
+  nav.tabs{max-width:1120px;margin:0 auto;padding:0 1.2rem;display:flex;gap:.15rem;overflow-x:auto;}
+  nav.tabs a{color:#cbe9e4;text-decoration:none;font-weight:600;font-size:.92rem;padding:.65rem 1rem;border-radius:10px 10px 0 0;white-space:nowrap;}
+  nav.tabs a:hover{color:#fff;background:rgba(255,255,255,.08);}
+  nav.tabs a.on{background:var(--bg);color:var(--teal-dk);}
+
+  main{max-width:1120px;margin:0 auto;padding:1.6rem 1.2rem 4rem;}
+  .js .panel{display:none;}
+  .js .panel.on{display:block;}
+  h2{font-size:1.4rem;margin:0 0 1rem;}
+  h3{font-size:1.08rem;margin:1.8rem 0 .6rem;}
+  .grid{display:grid;gap:1rem;}
+  .g2{grid-template-columns:1fr 1fr;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;box-shadow:var(--shadow);}
+  .card h4{margin:0 0 .4rem;font-size:1rem;}
+  .card p{margin:.2rem 0 .5rem;font-size:.93rem;}
+  dl.facts{display:grid;grid-template-columns:auto 1fr;gap:.35rem 1rem;margin:0;font-size:.93rem;}
+  dl.facts dt{color:var(--muted);font-weight:600;}
+  dl.facts dd{margin:0;}
+  .links{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem;}
+  .lk{font-size:.83rem;font-weight:600;text-decoration:none;border:1px solid var(--line);border-radius:7px;padding:.22rem .6rem;background:#fff;color:var(--teal-dk);}
+  .lk:hover{border-color:var(--teal);background:var(--teal-sft);}
+  .lk.pdf::before{content:"PDF ";color:#b42318;font-size:.7rem;font-weight:800;}
+  .btn{display:inline-flex;align-items:center;gap:.45rem;background:var(--teal);color:#fff;text-decoration:none;font-weight:600;font-size:.9rem;padding:.5rem 1rem;border-radius:9px;}
+  .btn:hover{background:var(--teal-dk);}
+  .btn svg{width:16px;height:16px;}
+  .person{display:flex;gap:.9rem;align-items:flex-start;}
+  .avatar{flex:none;width:44px;height:44px;border-radius:50%;background:var(--teal-sft);color:var(--teal-dk);display:grid;place-items:center;font-weight:800;}
+  .person .role{font-size:.85rem;color:var(--muted);}
+
+  /* syllabus */
+  .syl-head{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:.4rem;}
+  .syl-head h3{margin:0;}
+  .doc h5{margin:1rem 0 .3rem;font-size:.9rem;color:var(--teal-dk);}
+  .doc h5:first-child{margin-top:0;}
+  .doc ul{margin:.2rem 0 .4rem;padding-left:1.2rem;font-size:.93rem;}
+  .doc li{margin:.2rem 0;}
+
+  /* before / after */
+  .pair-block{margin:0 0 2.4rem;}
+  .pair-block > h3{margin-top:0;}
+  .pair{display:grid;grid-template-columns:1fr 1fr;gap:1rem;align-items:start;}
+  .side{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;box-shadow:var(--shadow);}
+  .side.before{background:var(--old-sft);box-shadow:none;border-top:4px solid var(--old);}
+  .side.after{border-top:4px solid var(--teal);}
+  .label{font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.6rem;}
+  .before .label{color:var(--old);} .after .label{color:var(--teal-dk);}
+  .side h5{margin:1rem 0 .4rem;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--soft);}
+
+  /* slide mock-up (stands in for a PDF page) */
+  .slide{aspect-ratio:4/3;background:#fff;border:1px solid #d6dcdd;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.08);
+    padding:7% 8%;font-family:var(--serif);font-size:clamp(11px,1.3vw,15px);color:#1b1b1b;display:flex;flex-direction:column;gap:.7em;overflow:hidden;}
+  .slide .st{font-size:1.45em;font-weight:700;color:#0b3d6b;border-bottom:2px solid #0b3d6b;padding-bottom:.2em;}
+  .slide .eq{text-align:center;font-size:1.15em;margin:.2em 0;}
+  .slide .sm{font-size:.9em;}
+  .slide .pg{margin-top:auto;text-align:right;font-size:.75em;color:#888;}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .15em;}
+  .frac > span:first-child{border-bottom:1px solid currentColor;padding:0 .2em;}
+  .frac > span:last-child{padding:0 .2em;}
+  .binom{display:inline-flex;align-items:center;vertical-align:middle;}
+  .binom > span{display:inline-flex;flex-direction:column;line-height:1.05;text-align:center;margin:0 .1em;}
+  .binom::before{content:"(";font-size:1.9em;font-weight:200;} .binom::after{content:")";font-size:1.9em;font-weight:200;}
+  i.v{font-style:italic;}
+
+  /* problem statements and solutions */
+  .stmt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.75rem .9rem;font-size:.93rem;}
+  .before .stmt{background:#fafafa;}
+  .stmt ol{margin:.4rem 0 0;padding-left:1.3rem;} .stmt li{margin:.35rem 0;}
+  .soln{background:#fff;border:1px dashed #c6ccd2;border-radius:8px;padding:.75rem .9rem;font-family:var(--serif);font-size:1rem;}
+  .soln .eq{text-align:center;margin:.4rem 0;}
+
+  /* demos */
+  .demo{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff;margin-top:.8rem;}
+  .demo canvas.plot{display:block;width:100%;height:230px;background:#fff;}
+  .ctl{padding:.7rem .9rem;border-top:1px solid var(--line);background:var(--note);font-size:.86rem;display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;}
+  .ctl label{font-weight:600;}
+  .ctl input[type=range]{width:150px;vertical-align:middle;}
+  .ctl select{font:600 .84rem var(--sans);padding:.25rem .4rem;border-radius:7px;border:1px solid var(--line);background:#fff;}
+  .ctl button{font:600 .84rem var(--sans);padding:.28rem .6rem;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--teal-dk);cursor:pointer;}
+  .readout{font-family:var(--mono);font-size:.8rem;color:var(--soft);}
+  .legend{font-size:.8rem;color:var(--soft);}
+  .legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin:0 .3rem 0 .6rem;}
+  .legend b{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin:0 .3rem 0 .6rem;}
+  .two{display:grid;grid-template-columns:1fr 1fr;}
+  .two canvas.plot{height:190px;}
+  .two > div{position:relative;} .two > div + div{border-left:1px solid var(--line);}
+  #demo-esc .stack > div{position:relative;} #demo-esc .stack > div + div{border-top:1px solid var(--line);}
+  #demo-esc .t{position:absolute;top:.35rem;left:.6rem;font-size:.75rem;font-weight:700;color:var(--soft);}
+  #demo-esc canvas[data-c=ydist]{height:210px;}
+  #demo-cfo .stack > div{position:relative;} #demo-cfo .stack > div + div{border-top:1px solid var(--line);}
+  #demo-cfo .t{position:absolute;top:.35rem;left:.6rem;font-size:.75rem;font-weight:700;color:var(--soft);}
+  #demo-cfo canvas[data-c=pay]{height:250px;} #demo-cfo canvas[data-c=hours]{height:150px;}
+  .cfo-ctl{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.4rem;padding:.8rem .9rem;border-top:1px solid var(--line);background:var(--note);font-size:.83rem;}
+  .cfo-ctl label{display:grid;grid-template-columns:1fr auto;align-items:baseline;color:var(--soft);font-weight:600;}
+  .cfo-ctl label b{color:var(--ink);font-family:var(--mono);font-size:.8rem;}
+  .cfo-ctl label input,.cfo-ctl label .small{grid-column:1 / -1;width:100%;}
+  .cfo-sum{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);}
+  .cfo-sum div{padding:.5rem .55rem;border-right:1px solid var(--line);}
+  .cfo-sum span{display:block;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;}
+  .cfo-sum b{font-size:.92rem;white-space:nowrap;}
+  .cfo-sum .pos b{color:var(--teal-dk);} .cfo-sum .neg b{color:#b42318;}
+  @media (max-width:860px){ .cfo-ctl{grid-template-columns:1fr;} }
+  .cases{display:inline-grid;grid-template-columns:auto auto;column-gap:1.2em;text-align:left;vertical-align:middle;position:relative;padding-left:.8em;border-left:2px solid #333;border-radius:10px 0 0 10px;}
+  svg.sketch{width:120px;height:60px;vertical-align:middle;margin-left:1rem;font-family:var(--serif);}
+  #demo-esc canvas[data-c=esc]{height:230px;} #demo-esc canvas[data-c=run]{height:150px;} #demo-esc canvas[data-c=sweep]{height:200px;}
+  table.data{width:auto;margin:.5rem 0 .3rem;font-size:.82rem;background:#fff;}
+  table.data th,table.data td{padding:.25rem .5rem;border:1px solid var(--line);text-align:center;}
+  table.data th{text-transform:none;letter-spacing:0;font-size:.78rem;color:var(--soft);background:#fbfcfc;}
+  .two .t{position:absolute;top:.35rem;left:.6rem;font-size:.75rem;font-weight:700;color:var(--soft);}
+
+  /* prompts and agents */
+  .prompts{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+  .pcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;box-shadow:var(--shadow);}
+  .pcard.wide{grid-column:1 / -1;}
+  .pcard h4{margin:0 0 .2rem;font-size:1rem;}
+  .pcard .when{font-size:.82rem;color:var(--muted);margin-bottom:.5rem;}
+  .num{display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--teal);color:#fff;font-size:.8rem;font-weight:800;margin-right:.4rem;}
+  .prompt{position:relative;font-family:var(--mono);font-size:.79rem;line-height:1.55;background:#f9fbfb;border:1px solid var(--line);border-radius:8px;padding:.65rem 4.6rem .65rem .8rem;white-space:pre-wrap;margin:.4rem 0;}
+  .prompt.term{background:#0f1a1c;color:#d9eeea;border-color:#0f1a1c;}
+  .prompt.term .c{color:#7fa8a2;}
+  .prompt button{position:absolute;top:.45rem;right:.45rem;font:600 .72rem var(--sans);color:var(--teal-dk);background:var(--teal-sft);border:1px solid #c9e6e1;border-radius:6px;padding:.12rem .5rem;cursor:pointer;}
+  .fname{font-family:var(--mono);font-size:.74rem;color:var(--muted);margin-top:.6rem;}
+  .habits{columns:2;column-gap:2rem;font-size:.92rem;padding-left:1.2rem;margin:.3rem 0 0;}
+  .habits li{margin:.25rem 0;break-inside:avoid;}
+
+  /* syllabus: today (left, gray) vs new (right, teal). New = a copy of today + boxed additions; removals keep their space */
+  .tn{display:grid;grid-template-columns:8.5rem 1fr 1fr;gap:0;align-items:stretch;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--shadow);margin-top:.6rem;}
+  .tn > div{padding:.8rem 1rem;border-top:1px solid var(--line);}
+  .tn .ch{border-top:none;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:.7rem 1rem;}
+  .tn .ch span{display:block;font-size:.78rem;font-weight:600;letter-spacing:0;text-transform:none;opacity:.85;}
+  .tn .ch.blank{background:#fff;}
+  .tn .ch.today{background:var(--old);color:#fff;}
+  .tn .ch.new{background:var(--teal);color:#fff;}
+  .tn .topic{background:#fff;font-weight:700;font-size:.93rem;}
+  .tn .today{background:var(--old-sft);color:var(--soft);}
+  .tn .new{background:#fff;border-left:3px solid var(--teal);}
+  .tn p{margin:0 0 .4rem;font-size:.93rem;} .tn ul{margin:.2rem 0 0;padding-left:1.2rem;font-size:.93rem;} .tn li{margin:.15rem 0;}
+  .tn table{border-collapse:collapse;width:100%;font-size:.88rem;}
+  .tn th,.tn td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line);}
+  .tn th{font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+  .tn .lbl{display:none;}
+  .newbox{border:2px solid var(--teal);background:var(--teal-sft);color:var(--ink);border-radius:8px;padding:.45rem .65rem;margin:.55rem 0 .2rem;position:relative;font-size:.93rem;}
+  .newbox::after{content:"New";position:absolute;top:-.62rem;right:.5rem;background:var(--teal);color:#fff;font:800 .62rem var(--sans);letter-spacing:.06em;text-transform:uppercase;border-radius:4px;padding:.05rem .35rem;}
+  .newin{border:1.5px solid var(--teal);background:var(--teal-sft);color:var(--ink);border-radius:5px;padding:0 .3rem;}
+  .gone{visibility:hidden;}
+  .fillin{border:2px dashed #e0c96a;background:#fffbe6;color:#5c4a00;border-radius:8px;padding:.6rem .8rem;font-size:.9rem;}
+  .fillin ul{margin:.3rem 0 0;}
+  .newbox .fillin{margin-top:.35rem;}
+  .legend-new{font-size:.88rem;color:var(--soft);margin:.2rem 0 0;}
+  @media (max-width:860px){
+    .tn{grid-template-columns:1fr;}
+    .tn .ch{display:none;}
+    .tn .topic{background:var(--note);}
+    .tn .lbl{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--old);margin-bottom:.3rem;}
+    .tn .new .lbl{color:var(--teal-dk);}
+    .tn .new{border-left:none;border-top:3px solid var(--teal);}
+  }
+
+  /* for faculty: take-home messages */
+  .reflect{display:grid;grid-template-columns:1fr;gap:1rem;margin-top:1.6rem;}
+  .reflect h3{margin:0 0 .5rem;}
+  .reflect .fillin{margin-bottom:.6rem;}
+  .reflect ul{margin:.2rem 0 0;padding-left:1.2rem;font-size:.92rem;}
+  .reflect li{margin:.4rem 0;}
+  .take{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem;margin-top:.6rem;}
+  .tm{background:var(--card);border:2px solid var(--teal);border-radius:12px;padding:.9rem 1rem .85rem 3.4rem;position:relative;font-size:.92rem;color:var(--soft);box-shadow:var(--shadow);}
+  .tm .n{position:absolute;left:.9rem;top:.85rem;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;display:grid;place-items:center;font-size:.95rem;}
+  .tm b{display:block;color:var(--ink);font-size:1.08rem;margin-bottom:.2rem;}
+  .tm a{display:inline-block;margin-left:.2rem;font-size:.85rem;white-space:nowrap;}
+  .tm a::after{content:" →";}
+
+  footer{max-width:1120px;margin:0 auto;padding:0 1.2rem 2rem;color:var(--muted);font-size:.84rem;}
+
+  @media (max-width:860px){
+    .g2,.pair,.prompts,.two{grid-template-columns:1fr;}
+    .two > div + div{border-left:none;border-top:1px solid var(--line);}
+    .habits{columns:1;}
+  }
+  @media print{
+    .js .panel{display:block !important;}
+    .panel + .panel{break-before:page;}
+    nav.tabs,.tpl-note,.ctl,.prompt button{display:none;}
+  }
+  figure.shot{margin:.4rem 0 .8rem}
+  figure.shot img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+  figure.shot figcaption{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+  .small{font-size:.82rem;color:var(--muted)}
+  .syl-head .btn + .btn{margin-left:.4rem}
+  .newbox table{width:100%;border-collapse:collapse;font-size:.88rem}
+  .newbox th,.newbox td{text-align:left;vertical-align:top;padding:.2rem .35rem;border-bottom:1px solid var(--line)}
+  table.data th{text-align:left;vertical-align:top}
+  nav.tabs a.hl{font-weight:800}
+  nav.tabs a.hl:not(.on){background:rgba(255,255,255,.14);border-radius:8px 8px 0 0}
+  .tablewrap{overflow-x:auto;margin:.4rem 0 1.4rem}
+  table.labs{border-collapse:collapse;width:100%;min-width:720px;font-size:.88rem;background:var(--card)}
+  table.labs th,table.labs td{border:1px solid var(--line);padding:.5rem .6rem;text-align:left;vertical-align:top}
+  table.labs th{background:var(--teal);color:#fff}
+</style>
+<script>document.documentElement.className = "js";</script>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="code">IE 336 · AI COURSE DEVELOPMENT · FALL 2026</div>
+    <h1>Operations Research: Stochastic Models</h1>
+    <div class="who">Harsha Honnappa (lead instructor) · AI teaching assistant · School of Industrial Engineering, Purdue University</div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <a href="#overview">Overview</a>
+    <a href="#syllabus">Syllabus</a>
+    <a href="#lectures">Lectures</a>
+    <a href="#homework">Homework</a>
+    <a href="#labs" class="hl">AI Labs ★</a>
+    <a href="#faculty">For Faculty</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= OVERVIEW ================= -->
+<section class="panel" id="overview">
+  <h2>Course overview</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h4>Course information</h4>
+      <dl class="facts">
+        <dt>Course</dt><dd>IE 336, Operations Research: Stochastic Models (3 credits)</dd>
+        <dt>Level</dt><dd>Undergraduate, junior year in Industrial Engineering</dd>
+        <dt>Enrollment</dt><dd>Fall 2026: 151 students</dd>
+        <dt>Format</dt><dd>Two 75-minute lectures a week, and one-hour Agentic AI Lab sessions in the ISO Lab</dd>
+        <dt>Prerequisites</dt><dd>IE 230, and basic probability, linear algebra, calculus and ordinary differential equations</dd>
+        <dt>Previous offering shown</dt><dd>Fall 2021</dd>
+        <dt>First redesigned offering</dt><dd>Fall 2026</dd>
+        <dt>College support</dt><dd>Teaching assistant support from the College of Engineering for the AI labs, which are new this year</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h4>Catalog description</h4>
+      <p>Introduction to probabilistic models in operations research. Emphasis on Markov chains, Poisson processes, and their application to queuing systems.</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:1rem">
+    <div class="card">
+      <h4>How the course ran before</h4>
+      <p>In Fall 2021 the course followed Solberg's Modeling Random Processes for Engineers and Managers. The lectures were handwritten on a tablet, and most of them worked exercises from the textbook. The homework was analytic, although a few problems were run in provided Python notebooks, and the four tests were taken at home. Students formulated Markov chains from textbook word problems in which the probabilities were stated, so that the data were always clean. The course had no lab, and its syllabus had no AI policy.</p>
+    </div>
+    <div class="card">
+      <h4>What the AI labs add</h4>
+      <p>In practice the data for a stochastic model often arrive as text, for instance as a shift log, and reading those data into the states of a model is a difficult step. In each lab a small language model on the student's laptop carries out one step of the modeling, such as reading the data into states or classifying the states of a chain, and the student checks the output of the language model against the mathematics of the chapter. The labs therefore present the mathematics of the course as the means of checking work that has been delegated to a language model. <a href="#labs">AI Labs</a></p>
+    </div>
+  </div>
+
+  <h3>Development team</h3>
+  <div class="grid g2">
+    <div class="card person"><div class="avatar">HH</div><div>
+      <h4>Harsha Honnappa</h4><div class="role">Lead instructor · <a href="mailto:honnappa@purdue.edu">honnappa@purdue.edu</a></div>
+      <p>Wrote the course text and set the AI policy. Built the lab notebooks, the NotebookDeck app and the fine-tuned course models, working with Claude Code.</p></div></div>
+    <div class="card person"><div class="avatar">TA</div><div>
+      <h4>AI teaching assistant</h4><div class="role">Fall 2026</div>
+      <p>Supported the Agentic AI Lab sessions and recorded the lab videos that students watch before Homework 7 (Model Calibration and Irreducibility Cut).</p></div></div>
+  </div>
+
+  <h3>Further material</h3>
+  <div class="grid g2">
+    <div class="card"><h4>Record of the semester</h4>
+      <p>A web page follows the term from June to December, with an entry for each piece of work, and collects six agent skills that other instructors can adapt.</p>
+      <div class="links"><a class="lk" href="https://hh3082.github.io/my-experiments-with-claude/">My Experiments with Claude</a></div></div>
+    <div class="card"><h4>Course models</h4>
+      <p>The language models used in the labs, including the fine-tuned models, are hosted by the course on Hugging Face.</p>
+      <div class="links"><a class="lk" href="https://huggingface.co/purdue-ie336">hf.co/purdue-ie336</a></div></div>
+  </div>
+</section>
+
+<!-- ================= SYLLABUS ================= -->
+<section class="panel" id="syllabus">
+  <h2>Syllabus</h2>
+
+  <div class="syl-head">
+    <p class="legend-new">Today is the Fall 2021 syllabus and New is Fall 2026. <span class="newin">Boxed</span> text is new; removed text is left blank.</p>
+  </div>
+
+  <div class="tn">
+    <div class="ch blank"></div>
+    <div class="ch today">Today<span>Fall 2021</span></div>
+    <div class="ch new">New<span>Fall 2026</span></div>
+
+    <div class="topic">Meetings</div>
+    <div class="today"><div class="lbl">Today</div><p>Three 50-minute lectures a week (MWF).</p></div>
+    <div class="new"><div class="lbl">New</div><p>Two 75-minute lectures a week (Tuesday and Thursday).</p>
+      <div class="newbox">One-hour Agentic AI Lab sessions in the ISO Lab, supported by an AI teaching assistant. <a href="#labs">AI Labs</a></div></div>
+
+    <div class="topic">Texts</div>
+    <div class="today"><div class="lbl">Today</div><p>Required: Solberg, Modeling Random Processes for Engineers and Managers; Capiński and Zastawniak, Probability Through Problems. Recommended: Cassady and Nachlas; Ross.</p></div>
+    <div class="new"><div class="lbl">New</div>
+      <div class="newbox">Required: the instructor's own text, Stochastic Modeling with Agentic AI, free on Brightspace, in which every chapter after the first closes with an agentic lab.</div>
+      <p>Solberg kept as a backup reference. Recommended: Capiński and Zastawniak; Cassady and Nachlas; Ross.</p></div>
+
+    <div class="topic">Software</div>
+    <div class="today"><div class="lbl">Today</div><p>Matlab.</p></div>
+    <div class="new"><div class="lbl">New</div>
+      <div class="newbox">NotebookDeck, an offline app with Python, Jupyter and local language models, and the course models from hf.co/purdue-ie336.</div></div>
+
+    <div class="topic">Grading</div>
+    <div class="today"><div class="lbl">Today</div>
+      <table>
+        <tr><th>Component</th><th>Points</th></tr>
+        <tr><td>Participation (in-class quizzes)</td><td>10</td></tr>
+        <tr><td>Homework (best 10 of 12)</td><td>100</td></tr>
+        <tr><td>Tests 1 to 4</td><td>4 × 10</td></tr>
+        <tr><td>Final exam or term paper</td><td>20</td></tr>
+        <tr><td>Total</td><td>170</td></tr>
+      </table></div>
+    <div class="new"><div class="lbl">New</div>
+      <table>
+        <tr><th>Component</th><th>Points</th></tr>
+        <tr><td>Participation (in-class quizzes)</td><td>10</td></tr>
+        <tr><td>Homework (best 10 of 12)</td><td><span class="newin">50</span></td></tr>
+        <tr><td>Tests 1 to 4</td><td><span class="newin">4 × 30</span></td></tr>
+        <tr><td><span class="newin">Group capstone project</span></td><td>20</td></tr>
+        <tr><td>Total</td><td><span class="newin">200</span></td></tr>
+      </table></div>
+
+    <div class="topic">Homework</div>
+    <div class="today"><div class="lbl">Today</div><p>Weekly assignments, the best 10 of 12 counted. Group work is highly encouraged.</p></div>
+    <div class="new"><div class="lbl">New</div><p>Weekly assignments, the best 10 of 12 counted. Group work is highly encouraged.</p>
+      <div class="newbox">AI is permitted, with a one-line note on each problem naming the tool and what was asked. Homework 7 asks for a report on two labs. <a href="#hw7">Homework 7</a></div></div>
+
+    <div class="topic">Tests</div>
+    <div class="today"><div class="lbl">Today</div><p>Four open-book tests, taken at home and untimed, due by 11:59 PM.</p></div>
+    <div class="new"><div class="lbl">New</div><p>Four open-book tests, <span class="newin">taken in class in 75 minutes, with no networked devices and no AI</span>.</p></div>
+
+    <div class="topic">Final assessment</div>
+    <div class="today"><div class="lbl">Today</div><p>Final exam or individual term paper.</p></div>
+    <div class="new"><div class="lbl">New</div>
+      <div class="newbox">Group capstone on one of two systems in Purdue's Build@Scale lab, a coaster production line or a Kardex vertical lift module. AI is expected, and an appendix records the tools used, what they were used for, and what changed after checking. The capstone workbook chains the functions built in the labs.</div></div>
+
+    <div class="topic" id="ai-policy">AI policy</div>
+    <div class="today"><div class="lbl">Today</div><p>None.</p></div>
+    <div class="new"><div class="lbl">New</div>
+      <div class="newbox">
+        <table>
+          <tr><th>Activity</th><th>AI</th><th>Approved use</th></tr>
+          <tr><td>Homework</td><td>Permitted, with disclosure</td><td>Check reasoning, explain a concept, debug code.</td></tr>
+          <tr><td>Tests</td><td>Prohibited</td><td>None. Open book and notes, no networked devices.</td></tr>
+          <tr><td>Labs and notebooks</td><td>Required</td><td>Prompt, fine-tune and steer course-hosted models, then validate the output against the mathematics.</td></tr>
+          <tr><td>Capstone</td><td>Expected</td><td>Use AI on a real modeling problem, with an AI-use appendix.</td></tr>
+        </table>
+        <p class="small" style="margin:.4rem 0 0">No AI-detection software is used. Tests measure unaided ability directly.</p>
+      </div></div>
+  </div>
+</section>
+
+<!-- ================= LECTURES ================= -->
+<section class="panel" id="lectures">
+  <h2>Lectures</h2>
+
+  <div class="pair-block" id="lec08">
+    <h3>Classification of states</h3>
+    <div class="pair">
+      <div class="side before">
+        <div class="label">Before (Fall 2021, Lecture 21)</div>
+        <figure class="shot"><img src="./img/l21-2021-p1.png" alt="Typeset statement of Solberg problem 2.13 on heart patients moving between hospital units, asking to classify the states and compute absorption quantities, followed by a handwritten start of the solution that lists the states intensive care, surgery, recovery, release and death."><figcaption>The lecture works a textbook exercise by hand.</figcaption></figure>
+        <figure class="shot"><img src="./img/l21-2021-p3.png" alt="Handwritten page concluding that the absorbing states are recurrent and all other states are transient, then setting up part b as an absorption probability into the release state."><figcaption>States are classified for a given transition matrix.</figcaption></figure>
+        <div class="stmt"><p>In Fall 2021 classification was taught by working an exercise from Solberg in class. The chain had been formulated in an earlier assignment, and the states of that chain were classified by hand.</p></div>
+        <div class="links"><a class="lk pdf" href="./lectures/L08/before/lecture21-fall2021.pdf">Lecture notes</a></div>
+      </div>
+      <div class="side after">
+        <div class="label">After (Fall 2026, Lecture 8)</div>
+        <figure class="shot"><img src="./img/l08-slide12.png" alt="Slide titled Communication Sorts the State Space. A five-state diagram shows states 1, 2 and 3 on a cycle in a dashed box labelled class 1, 2, 3, not closed, with one red arrow labelled one way out from state 2 to state 4, and states 4 and 5 pointing to each other in a box labelled class 4, 5, closed."><figcaption>Classes are found on the diagram before any formula.</figcaption></figure>
+        <figure class="shot"><img src="./img/l08-slide20.png" alt="Slide titled Classification Becomes Inspection, for a finite chain, listing three steps: collect the states that communicate with an unassigned state to form a class, mark a class closed and recurrent if no transition leaves it and transient otherwise, and repeat until every state is assigned."><figcaption>For a finite chain, classification becomes a procedure.</figcaption></figure>
+        <div class="stmt"><p>Lecture 8 develops classification from state diagrams and from chains taken from the running examples of the course, for instance a new fab chamber that must pass burn-in, and then states classification as a procedure for finite chains. Students later use that procedure to check the answers of the language models in the Chapter 5 irreducibility lab.</p></div>
+        <div class="links"><a class="lk pdf" href="./lectures/L08/after/slides.pdf">Slides</a><a class="lk pdf" href="./lectures/L08/after/slides-accessible.pdf">Accessible slides (PDF/UA)</a><a class="lk" href="#lab2">The lab that follows</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOMEWORK ================= -->
+<section class="panel" id="homework">
+  <h2>Homework</h2>
+
+  <div class="pair-block" id="hw7">
+    <h3>A three-state machine: from a given matrix to a matrix read from text</h3>
+    <div class="pair">
+      <div class="side before">
+        <div class="label">Before (Fall 2021, Homework 6)</div>
+        <figure class="shot"><img src="./img/hw6-2021-p2.png" alt="Page 2 of the Fall 2021 Homework 6. Problem 2 asks students to simulate a given four-state Markov chain in a provided notebook, count the transitions and compare the normalized counts with the transition matrix. Problem 3 asks for limiting probabilities of a given six-state chain. Problem 4 gives the transition matrix of a machine that is operating, degraded or failed."><figcaption>Homework 6, Fall 2021, page 2.</figcaption></figure>
+        <div class="stmt">
+          <p>Students simulated a chain from a <b>given</b> transition matrix with a provided notebook, counted the transitions, and compared the normalized counts with the matrix (Problem 2). Problem 4 gave the transition matrix of a machine that is operating, degraded or failed, and asked for computations with it.</p>
+        </div>
+        <div class="links"><a class="lk pdf" href="./homework/hw7/before/hw6-fall2021.pdf">Assignment</a><a class="lk" href="./homework/hw7/before/SimulatingMC.ipynb">Notebook</a></div>
+      </div>
+      <div class="side after">
+        <div class="label">After (Fall 2026, Homework 7)</div>
+        <div class="stmt">
+          <p>In Homework 7 a three-state machine of the same kind (up, degraded, down) is presented to the student as 400 free-text shift reports, which are simulated from a known chain. A language model reads each report into a state, and the transition matrix is estimated from the states that the model reads.</p>
+          <p><b>Required part (25 points).</b> Run the Chapter 3 calibration notebook and the Chapter 5 irreducibility notebook with the models provided, and write a report of at most two pages that covers, for each notebook:</p>
+          <ol>
+            <li>the question the notebook answers and the Markov chain it works with;</li>
+            <li>the output of the notebook from the student's own run, as numbers in a table or a figure;</li>
+            <li>where the answers of the language models differ from the known answer, and which check in the notebook detects the difference.</li>
+          </ol>
+          <p>The report closes with one paragraph on which steps the student would let a model carry out without review, and which the student would verify, with a reason for each.</p>
+          <p><b>Bonus part (25 points).</b> Run a public dataset through one of the two notebooks, and report the source, the conversion, the output and whether the notebook's checks pass.</p>
+        </div>
+        <figure class="shot"><img src="./img/hw7-p1.png" alt="First page of the Fall 2026 Homework 7 assignment, with the instructions and the required part."><figcaption>Homework 7, Fall 2026, page 1.</figcaption></figure>
+        <div class="links"><a class="lk pdf" href="./homework/hw7/after/hw7.pdf">Assignment</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= AI LABS (highlight) ================= -->
+<section class="panel" id="labs">
+  <h2>AI Labs</h2>
+  <p>The labs are the main contribution of the redesign, and they were funded by the College's support for a teaching assistant. Whereas the previous offering had no lab, in each new lab a small language model running on the student's laptop carries out one step of the modeling, and the student measures how far the output of the model can be trusted, using the mathematics of the chapter as the check.</p>
+
+  <h3>How each lab uses AI</h3>
+  <div class="tablewrap">
+  <table class="labs">
+    <tr><th>Lab</th><th>What the model does</th><th>What the student checks</th><th>What it teaches</th></tr>
+    <tr><td><b>Adapting a borrowed model</b><br><span class="small">Chapter 2</span></td><td>Prompting, fine-tuning (DistilBERT) and distillation each turn the same shift logs into counts.</td><td>Each reader's accuracy on held-out shifts, and the Poisson rate calibrated from its counts.</td><td>None of the three methods is the stochastic model; each method produces a reader, and the errors of the reader enter the model as measurement errors.</td></tr>
+    <tr><td><b>A chain read from text</b><br><span class="small">Chapter 3 · <a href="#lab2">Lab Session 2</a></span></td><td>A 0.5B or 3B model reads free-text shift reports into the states up, degraded and down.</td><td>The confusion matrix against the true states, and the estimated transition matrix against the one from the true states.</td><td>Real data often arrive as text, and the reader is a measurement instrument whose errors bias the estimated transition matrix.</td></tr>
+    <tr><td><b>Is the chain irreducible?</b><br><span class="small">Chapter 5 · <a href="#lab2">Lab Session 2</a></span></td><td>Models decide whether a chain is irreducible from its transition matrix: 0.5B and 3B base models, with written working, with code as a tool, and a 3B model fine-tuned for the course.</td><td>Every answer against a reference computed in Python, including the lists of states each search missed.</td><td>Classification lets students check an answer that they have delegated to a model, and the comparison shows what fine-tuning does and does not improve.</td></tr>
+    <tr><td><b>A maintenance policy from a shift log</b><br><span class="small">Chapter 10</span></td><td>A fine-tuned 3B model reads each free-text log entry into a state, an action, a cost and a next state, and code assembles the transitions.</td><td>Students correct the flagged labels, then estimate, value, optimize and certify the maintenance policy.</td><td>A maintenance decision rests on a model estimated from a log, and each step of that estimate can be checked.</td></tr>
+    <tr><td><b>Capstone workbook</b></td><td>The functions from the Chapter 3, 5 and 10 labs are chained in a workbook for the capstone case, with a course chat assistant on Purdue's RCAC GenAI Studio.</td><td>Groups report what they checked and what changed after checking, in an AI-use appendix.</td><td>The labs supply the functions that the final project combines.</td></tr>
+  </table>
+  </div>
+
+  <div class="pair-block" id="lab2">
+    <h3>Lab Session 2 in detail · Calibration from text (Chapter 3) and irreducibility (Chapter 5)</h3>
+    <div class="pair">
+      <div class="side before">
+        <div class="label">Before (Fall 2021)</div>
+        <div class="stmt">
+          <p><b>No lab.</b> The same material was taught as follows.</p>
+          <table class="data">
+            <tr><th>Estimating a transition matrix</th><td>From a clean sequence of states simulated from a given matrix (<a href="#hw7">Homework 6</a>).</td></tr>
+            <tr><th>Classifying states</th><td>By hand (<a href="#lec08">Lecture 21</a>).</td></tr>
+            <tr><th>Computation</th><td>Matlab, or a provided notebook.</td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="side after">
+        <div class="label">After (Fall 2026)</div>
+        <figure class="shot"><img src="./img/lab2-slide03.png" alt="Lab slide 3: the reader receives the prompt wording, worked examples and one shift report, and returns one label, up, degraded or down. Four examples drawn from the start of the record are all labelled up, whereas a balanced set has two of each state."><figcaption>Chapter 3: what the language-model reader receives.</figcaption></figure>
+        <div class="stmt">
+          <p><b>Chapter 3.</b> Four hundred shifts are simulated from a known three-state chain and written up as free-text reports. A 0.5B or 3B model reads each report into a state, a transition matrix is estimated from its reads, and students compare that matrix with the one from the true states.</p>
+        </div>
+        <figure class="shot"><img src="./img/lab2-slide11.png" alt="Lab slide 11: the original Qwen 3B model and the fine-tuned Qwen 3B model receive the same transition matrix and prompt. Each reply is compared with a Python reference answer, on the final answer and on the lists of missing states. Training used chains with 4 to 9 states; test sizes 3 and 10 are new."><figcaption>Chapter 5: the original and the fine-tuned model on the same question.</figcaption></figure>
+        <div class="stmt">
+          <p><b>Chapter 5.</b> Students score the models on irreducibility against a reference answer computed in Python, using the classification procedure from <a href="#lec08">Lecture 8</a>.</p>
+          <p>In both notebooks students find where the model is wrong and name the check in the notebook that detects each error. <a href="#hw7">Homework 7</a> asks for a report on the two notebooks.</p>
+        </div>
+        <div class="links"><a class="lk pdf" href="./labs/lab2/slides.pdf">Slides</a><a class="lk" href="./labs/lab2/notes.md">Instructor notes</a><a class="lk" href="./labs/lab2/ch03_calibration_lab.ipynb">Chapter 3 notebook</a><a class="lk" href="./labs/lab2/ch05_irreducibility_lab.ipynb">Chapter 5 notebook</a></div>
+        <p class="small">The recordings of this session (Model Calibration, 26 minutes; Irreducibility Cut, 36 minutes) are on Brightspace and are not included in this folder.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="pair-block" id="platform">
+    <h3>What the labs run on</h3>
+    <div class="grid g2">
+      <div class="card">
+        <h4>NotebookDeck</h4>
+        <figure class="shot"><img src="./img/notebookdeck-ch3-lab.png" alt="NotebookDeck window with the Chapter 3 lab notebook open in JupyterLab on the left and the lab session slides on the right. The toolbar shows JupyterLab, Python and Ollama all running locally."><figcaption>The Chapter 3 lab beside the lab slides.</figcaption></figure>
+        <p>NotebookDeck is a desktop app for macOS and Windows, written for the course, which shows the lecture slides beside a live Jupyter notebook. Because NotebookDeck bundles Python, JupyterLab and an Ollama language-model server, students install one app, and the labs run offline in the same environment on every laptop, without accounts, API keys or cost.</p>
+      </div>
+      <div class="card">
+        <h4>Course models</h4>
+        <figure class="shot"><img src="./img/notebookdeck-models.png" alt="NotebookDeck's Manage Models window listing the course models from hf.co/purdue-ie336, including the fine-tuned qwen2.5-3b-markov-classes model."><figcaption>Course models are downloaded by name inside the app.</figcaption></figure>
+        <p>Students use Qwen 2.5 models of 0.5B and 3B parameters as base readers. Two models were fine-tuned for the course: one that classifies the states of a Markov chain, trained on 5,464 program-generated worked answers, and one that reads free-text maintenance logs into states, actions and costs for the Chapter 10 lab and the capstone. Small models are used on purpose, because a model that fails visibly makes validation the skill that the lab teaches.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOR FACULTY ================= -->
+<section class="panel" id="faculty">
+  <h2>Lessons to share with other instructors</h2>
+  <p style="color:var(--soft);margin-top:-.4rem">What we changed, and what you can take to your course.</p>
+  <div class="take">
+    <div class="tm"><span class="n">1</span><b>Teach checking as well as prompting.</b>Give the model a calculation with a known answer and grade how students catch its errors. <a href="#labs">AI Labs</a></div>
+    <div class="tm"><span class="n">2</span><b>Use small models on purpose.</b>A 0.5B or 3B model fails where students can see it, and runs on their laptops. <a href="#platform">Course models</a></div>
+    <div class="tm"><span class="n">3</span><b>Remove the setup barrier.</b>One offline app gave every student the same notebook, models and packages. <a href="#platform">NotebookDeck</a></div>
+    <div class="tm"><span class="n">4</span><b>Set the AI rule per assessment.</b>Each assessment measures something different, so each has its own rule. <a href="#ai-policy">AI policy</a></div>
+    <div class="tm"><span class="n">5</span><b>Check AI-drafted material against data.</b>A drafted capstone brief rested on a maintenance log that did not exist. <a href="#didnt">What did not work</a></div>
+  </div>
+
+  <div class="reflect">
+    <div class="card">
+      <h3>Effort summary</h3>
+      <ul>
+        <li><b>Instructor time with Claude Code:</b> about 186 hours of active sessions from June 24 to November 30, estimated from the timestamps of 1,778 messages (144 to 262 hours, depending on how long a pause ends a working session). Of these, about 57 hours went to the labs, the course models and the capstone, 57 to the course text, 48 to lectures and slides, 19 to homework and tests, and 4 to the semester web page (each figure rounded).</li>
+        <li><b>Not included in that estimate:</b> teaching, grading, editing outside the sessions, and time in other tools.</li>
+        <li><b>Teaching assistant:</b> 20 hours a week during the semester.</li>
+        <li><b>Tools:</b> Claude Code for drafting, code and checks; Ollama with Qwen 2.5 models on student laptops; an NVIDIA DGX Spark for fine-tuning the course models; Hugging Face for hosting the course models; Purdue's RCAC GenAI Studio for the capstone chat assistant.</li>
+        <li><b>Ongoing cost:</b> a Claude Team account at $100 a month ($15 a month at the academic rate). The local models, NotebookDeck and the Hugging Face hosting cost nothing.</li>
+        <li><b>One-time cost:</b> the NVIDIA DGX Spark (128 GB) used for fine-tuning, bought for $5,000 from the instructor's own funds. The same model was listed at about $6,950 by a US retailer in November 2026, after NVIDIA raised its price during the year because of memory supply constraints.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Feedback from students</h3>
+      <p>Formal student feedback on the labs has not yet been collected. It will be added after the semester ends.</p>
+    </div>
+
+    <div class="card" id="didnt">
+      <h3>What did not work</h3>
+      <ul>
+        <li><b>A published lab result did not reproduce.</b> The course text reports an accuracy of 0.84 for the 0.5B reader in the Chapter 3 lab, but with the Ollama build in NotebookDeck the same prompt labelled every shift up. The instructor notes now explain that the reader is the model together with its prompt and the software that runs it.</li>
+        <li><b>A fine-tune was abandoned.</b> The first plan for the Chapter 10 lab had a 3B model translate a verbal description into a decision problem. Two fine-tuned versions did well on template text and poorly on descriptions written independently, so the plan was dropped.</li>
+        <li><b>The course model was slow on student laptops.</b> Accuracy and speed were measured across quantization levels on a four-thread CPU. Accuracy held down to the 4-bit version, which was also the fastest, and that version was released.</li>
+        <li><b>An AI-drafted capstone brief was wrong.</b> A brief drafted by a large hosted model rested on a maintenance log that the lab did not have. The case was redesigned around a log generated by a simulator fitted to the line's records.</li>
+        <li><b>AI-drafted exposition was poor.</b> The first drafts of the course text and slides needed heavy rewriting, and the writing rules that came out of that work are now recorded as agent skills on the semester web page.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>IE 336 · School of Industrial Engineering, Purdue University · AI Course Development final report, December 2026<br>© 2026 Harsha Honnappa</footer>
+
+<script>
+/* ---------------- tabs (hash-based) and copy buttons ---------------- */
+(function(){
+  const panels = [...document.querySelectorAll(".panel")], tabs = [...document.querySelectorAll("#tabs a")];
+  function show(){
+    const target = document.getElementById(location.hash.slice(1));
+    const panel = (target && target.closest(".panel")) || panels[0];
+    panels.forEach(p => p.classList.toggle("on", p === panel));
+    tabs.forEach(t => { const on = t.getAttribute("href") === "#" + panel.id; t.classList.toggle("on", on); on ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"); });
+    if (target && target !== panel) target.scrollIntoView(); else requestAnimationFrame(() => window.scrollTo(0, 0));
+    window.dispatchEvent(new Event("resize"));
+  }
+  window.addEventListener("hashchange", show); show();
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button[data-copy]"); if (!b) return;
+    const el = document.getElementById(b.dataset.copy);
+    const txt = [...el.childNodes].filter(n => n !== b).map(n => n.textContent).join("");
+    const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1200); };
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
+  });
+})();
+
+</script>
+</body>
+</html>
